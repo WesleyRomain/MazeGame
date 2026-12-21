@@ -6,11 +6,14 @@ import com.jme3.math.ColorRGBA;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.shape.Box;
 import com.jme3.math.Vector3f;
+import com.jme3.light.AmbientLight;
+import com.jme3.light.DirectionalLight;
 
 /**
  * Shared game code. Keep platform APIs in their launcher modules.
  */
 public class Main extends SimpleApplication {
+    // STAP 0: vastleggen grootte raster
     // Vloer is 20 eenheden breed (zie later)
     // Ieder vakje wordt dus ongeveer 2,86 eenheden breed (want 7 kolommen).
     private static final float CELL_SIZE = 20f / 7f;
@@ -19,34 +22,41 @@ public class Main extends SimpleApplication {
     public void simpleInitApp() {
 
         // STAP 1: Vorm van de vloer maken.
-
         Box floorBox = new Box(10, 0.2f, 10);
 
         // STAP 2: Een 3D-object maken.
         // Box beschrijft enkel vorm en afmetingen, geometry maakt er een object van die we in onze wereld kunnen gebruiken
         // "Floor" is de naam die we aan ons object geven
-
         Geometry floor = new Geometry("Floor", floorBox);
 
         // STAP 3: materiaal maken
         // Beantwoordt vraag: hoe ziet ons object eruit?
         // Assetmanager beheert de materialen in onze game = assetmanager, path
-        Material material = new Material(assetManager, "Common/MatDefs/Misc/Unshaded.j3md");
+        Material material = new Material(
+                assetManager,
+                "Common/MatDefs/Light/Lighting.j3md"
+        );
 
-        // Kleur materiaal = groen
-        material.setColor("Color", ColorRGBA.Gray);
+        // Materiaalkleuren activeren: gebruik de kleuren die ikzelf instel voor het berekenen van de belichting
+        material.setBoolean("UseMaterialColors", true);
 
-        // Koppel groen materiaal aan ons vloerobject
+        // Vloerkleur instellen
+        ColorRGBA floorColor = new ColorRGBA(0.25f, 0.30f, 0.35f, 1f);
+
+        material.setColor("Diffuse", floorColor); // Diffuse = kleur vloer wanneer er direct licht opvalt
+        material.setColor("Ambient", floorColor); // Ambient = kleur vloer in interactie met omgevingslicht
+
+        // Koppel materiaal (eigenschappen) aan ons vloerobject
         floor.setMaterial(material);
 
         // Voeg de vloer toe aan onze 3D-wereld
         rootNode.attachChild(floor);
 
+        // STAP 4: Maze initialiseren (7 kolommen, 7 rijen)
         // 2D-Array
         // 1 = muur
         // 2 = startpunt
         // 3 = uitgang
-
         int[][] maze = {
                 {1, 1, 1, 1, 1, 1, 1},
                 {2, 0, 0, 0, 1, 0, 1},
@@ -57,11 +67,15 @@ public class Main extends SimpleApplication {
                 {1, 1, 1, 1, 1, 1, 1}
         };
 
+        // STAP 5: Iteratie over maze
         // Buitenste lus (itereert over de rijen)
         for (int row = 0; row < maze.length ; row++) {
+
             //Binnenste lus (itereert over de kolommen)
+
             for (int col = 0; col < maze[row].length; col++) {
                 if (maze[row][col] == 1){
+
                     // Vloer loopt van -10 tot 10 (20 breed)
                     // Willen het midden van elk vakje dus col +0,5f * de grootte van elk vakje, maar beginnen van positie -10 (translatie)
                     float x = (col + 0.5f) * CELL_SIZE - 10f;
@@ -69,20 +83,41 @@ public class Main extends SimpleApplication {
                     // Ook in diepte centreren van muren
                     float z = (row + 0.5f) * CELL_SIZE - 10f;
 
+                    // Voeg een muur toe op posities
                     CreateWall(x , z);
                 }
             }
         }
 
+        // STAP 6: Camera-instellingen
         // Stel de bewegingssnelheid van de camera in
         flyCam.setMoveSpeed(15);
 
-        // Plaats de camera boven de vloer
-        // In het midden, vanboven, 30 eenheden op de z-as (resultaat: je ziet de vloer)
+        // In het midden, vanboven (20 eenheden), 30 eenheden op de z-as (resultaat: je ziet de vloer)
         cam.setLocation(new Vector3f(0, 20, 30));
 
         // Laat de camera naar het midden van de vloer kijken
         cam.lookAt(Vector3f.ZERO, Vector3f.UNIT_Y);
+
+        // STAP 7: Belichting toevoegen (voor minder vlakke kleuren)
+        // Omgevingslicht toevoegen: zorgt ervoor dat de donkere zijden zichtbaar blijven.
+        AmbientLight ambientLight = new AmbientLight();
+
+        // Sterkte van omgevingslicht
+        ambientLight.setColor(ColorRGBA.White.mult(0.25f));
+
+        // Voeg toe aan de 3D-wereld
+        rootNode.addLight(ambientLight);
+
+        // Gericht licht: simulatie licht vanuit één richting
+        DirectionalLight sun = new DirectionalLight();
+        // Licht valt schuin op de muren
+        sun.setDirection(new Vector3f(-1, -2, -1).normalizeLocal());
+        // Sterkte van gericht licht
+        sun.setColor(ColorRGBA.White.mult(1.1f));
+        // Voeg toe aan de 3D-wereld
+        rootNode.addLight(sun);
+
 
     }
 
@@ -97,10 +132,15 @@ public class Main extends SimpleApplication {
         // STAP 3: maak materiaal aan en voeg toe
         Material wallMaterial = new Material(
                 assetManager,
-                "Common/MatDefs/Misc/Unshaded.j3md"
+                "Common/MatDefs/Light/Lighting.j3md"
         );
 
-        wallMaterial.setColor("Color", ColorRGBA.DarkGray);
+        wallMaterial.setBoolean("UseMaterialColors", true);
+
+        ColorRGBA wallColor = new ColorRGBA(0.65f, 0.68f, 0.72f, 1f);
+
+        wallMaterial.setColor("Diffuse", wallColor);
+        wallMaterial.setColor("Ambient", wallColor);
 
         wall.setMaterial(wallMaterial);
 
