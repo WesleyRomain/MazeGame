@@ -8,6 +8,7 @@ import com.jme3.scene.shape.Box;
 import com.jme3.math.Vector3f;
 import com.jme3.light.AmbientLight;
 import com.jme3.light.DirectionalLight;
+import com.jme3.scene.shape.Sphere;
 
 /**
  * Shared game code. Keep platform APIs in their launcher modules.
@@ -17,6 +18,8 @@ public class Main extends SimpleApplication {
     // Vloer is 20 eenheden breed (zie later)
     // Ieder vakje wordt dus ongeveer 2,86 eenheden breed (want 7 kolommen).
     private static final float CELL_SIZE = 20f / 7f;
+
+    private Geometry player;
 
     @Override
     public void simpleInitApp() {
@@ -74,18 +77,25 @@ public class Main extends SimpleApplication {
             //Binnenste lus (itereert over de kolommen)
 
             for (int col = 0; col < maze[row].length; col++) {
+
+                // Vloer loopt van -10 tot 10 (20 breed)
+                // Willen het midden van elk vakje dus col +0,5f * de grootte van elk vakje, maar beginnen van positie -10 (translatie)
+                float x = (col + 0.5f) * CELL_SIZE - 10f;
+
+                // Ook in diepte centreren van muren
+                float z = (row + 0.5f) * CELL_SIZE - 10f;
+
                 if (maze[row][col] == 1){
-
-                    // Vloer loopt van -10 tot 10 (20 breed)
-                    // Willen het midden van elk vakje dus col +0,5f * de grootte van elk vakje, maar beginnen van positie -10 (translatie)
-                    float x = (col + 0.5f) * CELL_SIZE - 10f;
-
-                    // Ook in diepte centreren van muren
-                    float z = (row + 0.5f) * CELL_SIZE - 10f;
 
                     // Voeg een muur toe op posities
                     CreateWall(x , z);
+
+                } else if (maze[row][col] == 2){
+
+                    // Voeg speler toe op positie in maze met waarde 2
+                    CreatePlayer(x, z);
                 }
+
             }
         }
 
@@ -151,6 +161,30 @@ public class Main extends SimpleApplication {
         // STAP 4: voeg toe aan onze 3D-wereld
         rootNode.attachChild(wall);
 
+    }
+
+    private void CreatePlayer(float x, float z){
+
+        // Stappen zijn idem als bovenstaande
+        Sphere playerSphere = new Sphere(16, 16, 0.5f);
+
+        player = new Geometry("Player", playerSphere);
+
+        Material playerMaterial = new Material(
+                assetManager,
+                "Common/MatDefs/Light/Lighting.j3md"
+        );
+
+        playerMaterial.setBoolean("UseMaterialColors", true);
+        playerMaterial.setColor("Diffuse", ColorRGBA.Blue);
+        playerMaterial.setColor("Ambient", ColorRGBA.Blue);
+
+        player.setMaterial(playerMaterial);
+
+        // Vloer op positie -0.2y tot +0.2y, bovenkant = 0.2y, straal is 0.5, middelpunt dus op 0.7
+        player.setLocalTranslation(x, 0.7f, z);
+
+        rootNode.attachChild(player);
     }
 
 
