@@ -1,6 +1,10 @@
 package be.wesley.mazegame;
 
 import com.jme3.app.SimpleApplication;
+import com.jme3.input.InputManager;
+import com.jme3.input.KeyInput;
+import com.jme3.input.controls.ActionListener;
+import com.jme3.input.controls.KeyTrigger;
 import com.jme3.material.Material;
 import com.jme3.math.ColorRGBA;
 import com.jme3.scene.Geometry;
@@ -19,7 +23,14 @@ public class Main extends SimpleApplication {
     // Ieder vakje wordt dus ongeveer 2,86 eenheden breed (want 7 kolommen).
     private static final float CELL_SIZE = 20f / 7f;
 
+    // Speler als variabele opslaan
     private Geometry player;
+
+    // Bewegingssnelheid van de speler
+    private static final float PLAYER_SPEED = 5f;
+
+    // Bijhouden welke toetsen zijn ingedrukt (true, false)
+    private boolean forward, backward, left, right;
 
     @Override
     public void simpleInitApp() {
@@ -103,11 +114,11 @@ public class Main extends SimpleApplication {
         // Stel de bewegingssnelheid van de camera in
         flyCam.setMoveSpeed(15);
 
-        // In het midden, vanboven (20 eenheden), 30 eenheden op de z-as (resultaat: je ziet de vloer)
-        cam.setLocation(new Vector3f(0, 20, 30));
+        // Recht boven doolhof
+        cam.setLocation(new Vector3f(0, 30, 0));
 
         // Laat de camera naar het midden van de vloer kijken
-        cam.lookAt(Vector3f.ZERO, Vector3f.UNIT_Y);
+        cam.lookAt(Vector3f.ZERO, Vector3f.UNIT_Z.negate());
 
         // STAP 7: Belichting toevoegen (voor minder vlakke kleuren)
         // Omgevingslicht toevoegen: zorgt ervoor dat de donkere zijden zichtbaar blijven.
@@ -127,6 +138,12 @@ public class Main extends SimpleApplication {
         sun.setColor(ColorRGBA.White.mult(1.1f));
         // Voeg toe aan de 3D-wereld
         rootNode.addLight(sun);
+
+        // Standaard camerabesturing uitschakelen
+        flyCam.setEnabled(false);
+
+        // Eigen toetsenbordbesturing activeren
+        initKeys();
 
 
     }
@@ -187,5 +204,63 @@ public class Main extends SimpleApplication {
         rootNode.attachChild(player);
     }
 
+    private void initKeys(){
+
+        // QWERTY-besturing!
+        // Wanneer speler op W, A, S, D drukt hoort dat bij een bepaalde actie
+        inputManager.addMapping("Forward", new KeyTrigger(KeyInput.KEY_W));
+        inputManager.addMapping("Backward", new KeyTrigger(KeyInput.KEY_S));
+        inputManager.addMapping("Left", new KeyTrigger(KeyInput.KEY_A));
+        inputManager.addMapping("Right", new KeyTrigger(KeyInput.KEY_D));
+
+        // Luisteren naar actie 3 parameters: name, boolean (true/false) en tijd sinds vorige frame
+        inputManager.addListener((ActionListener) (name, isPressed, tpf) -> {
+
+            switch(name) {
+                case "Forward": // Stel Z wordt ingedrukt: jMonkeyEngine herkent Forward, isPressed == true, var forwward == true, bij loslaten wordt die opnieuw false
+                    forward = isPressed;
+                    break;
+
+                case "Backward":
+                    backward = isPressed;
+                    break;
+
+                case "Left":
+                    left = isPressed;
+                    break;
+
+                case "Right":
+                    right = isPressed;
+                    break;
+
+
+            }
+        }, "Forward", "Backward", "Left", "Right");
+    }
+
+    public void simpleUpdate(float tpf){
+
+        // Afstand die een speler per frame aflegt
+        float movement = PLAYER_SPEED * tpf;
+
+        // Vooruit (Z)
+        if(forward) {
+            player.move(0, 0, -movement);
+        }
+
+        if(backward) {
+            player.move(0, 0, movement);
+        }
+
+        // Links (Q)
+        if (left) {
+            player.move(-movement, 0, 0);
+        }
+
+        // Rechts (D)
+        if (right) {
+            player.move(movement, 0, 0);
+        }
+    }
 
 }
