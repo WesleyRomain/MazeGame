@@ -18,10 +18,25 @@ import com.jme3.scene.shape.Sphere;
  * Shared game code. Keep platform APIs in their launcher modules.
  */
 public class Main extends SimpleApplication {
-    // STAP 0: vastleggen grootte raster
+    // Vastleggen grootte raster
     // Vloer is 20 eenheden breed (zie later)
     // Ieder vakje wordt dus ongeveer 2,86 eenheden breed (want 7 kolommen).
     private static final float CELL_SIZE = 20f / 7f;
+
+    // Maze initialiseren (7 kolommen, 7 rijen)
+    // 2D-Array
+    // 1 = muur
+    // 2 = startpunt
+    // 3 = uitgang
+    int[][] maze = {
+            {1, 1, 1, 1, 1, 1, 1},
+            {2, 0, 0, 0, 1, 0, 1},
+            {1, 0, 1, 0, 1, 0, 1},
+            {1, 0, 1, 0, 0, 0, 1},
+            {1, 0, 1, 1, 1, 0, 1},
+            {1, 0, 0, 0, 0, 0, 3},
+            {1, 1, 1, 1, 1, 1, 1}
+    };
 
     // Speler als variabele opslaan
     private Geometry player;
@@ -65,21 +80,6 @@ public class Main extends SimpleApplication {
 
         // Voeg de vloer toe aan onze 3D-wereld
         rootNode.attachChild(floor);
-
-        // STAP 4: Maze initialiseren (7 kolommen, 7 rijen)
-        // 2D-Array
-        // 1 = muur
-        // 2 = startpunt
-        // 3 = uitgang
-        int[][] maze = {
-                {1, 1, 1, 1, 1, 1, 1},
-                {2, 0, 0, 0, 1, 0, 1},
-                {1, 0, 1, 0, 1, 0, 1},
-                {1, 0, 1, 0, 0, 0, 1},
-                {1, 0, 1, 1, 1, 0, 1},
-                {1, 0, 0, 0, 0, 0, 3},
-                {1, 1, 1, 1, 1, 1, 1}
-        };
 
         // STAP 5: Iteratie over maze
         // Buitenste lus (itereert over de rijen)
@@ -204,6 +204,39 @@ public class Main extends SimpleApplication {
         rootNode.attachChild(player);
     }
 
+    private boolean canMove(float x, float z){
+
+        float radius = 0.5f;
+
+        // Wereldpositie omzetten naar een kolom en rij
+        // Neem het middelpunt, trek af/tel bij de straal (zodat je controleert op de uiterste posities), tel ook 10 bij want kolom/rij begint bij 0
+        int colMin = (int) Math.floor((x - radius + 10f) / CELL_SIZE); // meest linkse positie bol
+        int colMax = (int) Math.floor((x + radius + 10f) / CELL_SIZE); // meest rechtse positie bol
+
+        int rowMin = (int) Math.floor((z - radius + 10f) / CELL_SIZE);// meest bovenste positie bol
+        int rowMax = (int) Math.floor((z + radius + 10f) / CELL_SIZE); // meest onderste positie bol
+
+        // Controleer alle vakjes die de bol raakt
+        for (int row = rowMin; row <= rowMax; row++) {
+            for (int col = colMin; col <= colMax; col++) {
+
+                // Vallen de vakjes binnen het bereik?
+                if (row < 0 || row >= maze.length ||
+                        col < 0 || col >= maze[row].length) {
+                    return false;
+                }
+
+                // Bevat het gecontroleerde vakje een muur? Geef false terug (kan niet bewegen)
+                if (maze[row][col] == 1) {
+                    return false;
+                }
+            }
+        }
+
+        // Geef true als de gecontroleerde vakjes vrij zijn
+        return true;
+    }
+
     private void initKeys(){
 
         // QWERTY-besturing!
@@ -243,22 +276,26 @@ public class Main extends SimpleApplication {
         // Afstand die een speler per frame aflegt
         float movement = PLAYER_SPEED * tpf;
 
+        // Huidige positie speler
+        float x = player.getLocalTranslation().x;
+        float z = player.getLocalTranslation().z;
+
         // Vooruit (Z)
-        if(forward) {
+        if(forward && canMove(x, z - movement)) {
             player.move(0, 0, -movement);
         }
 
-        if(backward) {
+        if(backward && canMove(x, z + movement)) {
             player.move(0, 0, movement);
         }
 
         // Links (Q)
-        if (left) {
+        if (left && canMove(x - movement, z)) {
             player.move(-movement, 0, 0);
         }
 
         // Rechts (D)
-        if (right) {
+        if (right && canMove(x + movement, z)) {
             player.move(movement, 0, 0);
         }
     }
