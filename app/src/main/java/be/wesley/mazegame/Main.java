@@ -1,6 +1,8 @@
 package be.wesley.mazegame;
 
 import com.jme3.app.SimpleApplication;
+import com.jme3.font.BitmapFont;
+import com.jme3.font.BitmapText;
 import com.jme3.input.InputManager;
 import com.jme3.input.KeyInput;
 import com.jme3.input.controls.ActionListener;
@@ -13,6 +15,7 @@ import com.jme3.math.Vector3f;
 import com.jme3.light.AmbientLight;
 import com.jme3.light.DirectionalLight;
 import com.jme3.scene.shape.Sphere;
+import com.jme3.scene.shape.Quad;
 
 /**
  * Shared game code. Keep platform APIs in their launcher modules.
@@ -44,8 +47,20 @@ public class Main extends SimpleApplication {
     // Bewegingssnelheid van de speler
     private static final float PLAYER_SPEED = 5f;
 
+    private BitmapText screenText;
+    private Geometry screenBackground;
+
     // Bijhouden welke toetsen zijn ingedrukt (true, false)
     private boolean forward, backward, left, right;
+
+    private enum GameState {
+        START,
+        PLAYING,
+        WON
+    }
+
+    // Start in Gamestate start
+    private GameState gameState = GameState.START;
 
     @Override
     public void simpleInitApp() {
@@ -105,7 +120,11 @@ public class Main extends SimpleApplication {
 
                     // Voeg speler toe op positie in maze met waarde 2
                     CreatePlayer(x, z);
+                } else if (maze[row][col] == 3){
+
+                    CreateExit(x, z);
                 }
+
 
             }
         }
@@ -145,8 +164,85 @@ public class Main extends SimpleApplication {
         // Eigen toetsenbordbesturing activeren
         initKeys();
 
+        // Beginscherm tonen
+        initScreen();
 
     }
+
+    private void initScreen() {
+
+        // Achtergrond maken
+        Quad backgroundQuad = new Quad(500, 180);
+
+        screenBackground = new Geometry("ScreenBackground", backgroundQuad);
+
+        Material backgroundMaterial = new Material(
+                assetManager,
+                "Common/MatDefs/Misc/Unshaded.j3md"
+        );
+
+        backgroundMaterial.setColor(
+                "Color",
+                new ColorRGBA(0.05f, 0.05f, 0.05f, 0.9f)
+        );
+
+        screenBackground.setMaterial(backgroundMaterial);
+
+        // Achtergrond centreren
+        float bgX = (cam.getWidth() - 500) / 2f;
+        float bgY = (cam.getHeight() - 180) / 2f;
+
+        screenBackground.setLocalTranslation(bgX, bgY, 0);
+
+        guiNode.attachChild(screenBackground);
+
+        // Tekst maken
+        BitmapFont font = assetManager.loadFont(
+                "Interface/Fonts/Default.fnt"
+        );
+
+        screenText = new BitmapText(font);
+
+        screenText.setSize(30);
+        screenText.setColor(ColorRGBA.White);
+
+        guiNode.attachChild(screenText);
+
+        showStartScreen();
+    }
+
+    private void showStartScreen() {
+
+        screenText.setText(
+                "MAZE GAME\nDruk op ENTER om te starten"
+        );
+
+        centerText();
+    }
+
+    private void showWinScreen() {
+
+        // Achtergrond opnieuw zichtbaar maken
+        screenBackground.setCullHint(
+                com.jme3.scene.Spatial.CullHint.Inherit
+        );
+
+        screenText.setText(
+                "GEWONNEN!\nJe hebt het doolhof voltooid!"
+        );
+
+        centerText();
+    }
+
+    private void centerText() {
+
+        float x = (cam.getWidth() - screenText.getLineWidth()) / 2f;
+
+        float y = (cam.getHeight() + screenText.getHeight()) / 2f;
+
+        screenText.setLocalTranslation(x, y, 0);
+    }
+
 
     private void CreateWall(float x, float z)
     {
@@ -178,6 +274,33 @@ public class Main extends SimpleApplication {
         // STAP 4: voeg toe aan onze 3D-wereld
         rootNode.attachChild(wall);
 
+    }
+
+    private void CreateExit(float x, float z) {
+
+        // Dunne tegel maken
+        Box exitBox = new Box(
+                CELL_SIZE / 2f,
+                0.05f,
+                CELL_SIZE / 2f
+        );
+
+        Geometry exit = new Geometry("Exit", exitBox);
+
+        // Groen materiaal
+        Material exitMaterial = new Material(
+                assetManager,
+                "Common/MatDefs/Misc/Unshaded.j3md"
+        );
+
+        exitMaterial.setColor("Color", ColorRGBA.Red);
+
+        exit.setMaterial(exitMaterial);
+
+        // Net boven de vloer plaatsen
+        exit.setLocalTranslation(x, 0.25f, z);
+
+        rootNode.attachChild(exit);
     }
 
     private void CreatePlayer(float x, float z){
@@ -237,6 +360,30 @@ public class Main extends SimpleApplication {
         return true;
     }
 
+    private void checkWin(){
+
+        // Huidige positie
+        float x = player.getLocalTranslation().x;
+        float z = player.getLocalTranslation().z;
+
+        // positie omzetten naar kolom en rij
+        int col = (int) Math.floor((x + 10f) /CELL_SIZE);
+        int row = (int) Math.floor((z + 10f) / CELL_SIZE);
+
+        if (row >= 0 && row < maze.length &&
+                col >= 0 && col < maze[row].length) {
+
+            // Staat de speler op de uitgang?
+            if (maze[row][col] == 3) {
+
+                gameState = GameState.WON;
+
+                showWinScreen();
+            }
+        }
+
+    }
+
     private void initKeys(){
 
         // QWERTY-besturing!
@@ -246,11 +393,12 @@ public class Main extends SimpleApplication {
         inputManager.addMapping("Left", new KeyTrigger(KeyInput.KEY_A));
         inputManager.addMapping("Right", new KeyTrigger(KeyInput.KEY_D));
 
+        inputManager.addMapping("Start", new KeyTrigger(KeyInput.KEY_RETURN));
         // Luisteren naar actie 3 parameters: name, boolean (true/false) en tijd sinds vorige frame
         inputManager.addListener((ActionListener) (name, isPressed, tpf) -> {
 
             switch(name) {
-                case "Forward": // Stel Z wordt ingedrukt: jMonkeyEngine herkent Forward, isPressed == true, var forwward == true, bij loslaten wordt die opnieuw false
+                case "Forward": // Stel Z wordt ingedrukt: jMonkeyEngine herkent Forward, isPressed == true, var forward == true, bij loslaten wordt die opnieuw false
                     forward = isPressed;
                     break;
 
@@ -266,12 +414,35 @@ public class Main extends SimpleApplication {
                     right = isPressed;
                     break;
 
+                case "Start":
+                    if (isPressed && gameState == GameState.START) {
+
+                        // Game starten
+                        gameState = GameState.PLAYING;
+
+                        // Starttekst verwijderen
+                        screenText.setText("");
+
+                        // Achtergrond verbergen
+                        screenBackground.setCullHint(
+                                com.jme3.scene.Spatial.CullHint.Always
+                        );
+
+
+                    }
+
+                    break;
+
 
             }
-        }, "Forward", "Backward", "Left", "Right");
+        }, "Forward", "Backward", "Left", "Right", "Start");
     }
 
     public void simpleUpdate(float tpf){
+
+        if (gameState != GameState.PLAYING) {
+            return;
+        }
 
         // Afstand die een speler per frame aflegt
         float movement = PLAYER_SPEED * tpf;
@@ -298,6 +469,8 @@ public class Main extends SimpleApplication {
         if (right && canMove(x + movement, z)) {
             player.move(movement, 0, 0);
         }
+
+        checkWin();
     }
 
 }
