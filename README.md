@@ -49,13 +49,17 @@ Het spel kent drie toestanden: `START`, `PLAYING` en `WON`. Zodra de speler de u
 
 ## Persoonlijke evaluatie
 
-Dit project was een leerrijke kennismaking met 3D-gameontwikkeling in Java.
+Dit project was een leerrijke kennismaking met 3D-gameontwikkeling in Java. Ik heb ervaring opgedaan met het opbouwen van een 3D-omgeving en het combineren van verschillende onderdelen van een game-engine.
 
-Ik heb geleerd hoe je 3D-objecten aanmaakt, een camera positioneert, belichting toevoegt en toetsenbordinput verwerkt.
+Tijdens de ontwikkeling kwam ik verschillende technische uitdagingen tegen. Vooral het correct instellen van de belichting, de camerabesturing, de botsingsdetectie en de toetsenbordbesturing vergde heel wat experimenteren en bijsturen.
 
-Vooral het werken met driedimensionale coördinaten en het implementeren van botsingsdetectie waren interessante uitdagingen.
+Een van de grootste moeilijkheden was de implementatie van een first-personcamera. Ondanks verschillende pogingen is het niet gelukt om deze correct te laten functioneren. Uiteindelijk heb ik gekozen voor een schuin bovenaanzicht als alternatief.
 
-jMonkeyEngine is naar mijn mening een geschikte technologie voor Java-ontwikkelaars die willen experimenteren met 3D-applicaties.
+Ook het afstemmen van de beweging op de botsingsdetectie was een uitdaging. De speler moest zich vlot kunnen verplaatsen zonder door muren te bewegen.
+
+Ondanks deze moeilijkheden ben ik tevreden met het eindresultaat. Het project heeft mij een beter inzicht gegeven in de werking van jMonkeyEngine en de complexiteit van 3D-gameontwikkeling.
+
+Ik zou jMonkeyEngine aanbevelen aan Java-ontwikkelaars die geïnteresseerd zijn in 3D-ontwikkeling, al vraagt de technologie enige tijd om ermee vertrouwd te raken.
 
 ## Gebruik van AI
 
