@@ -78,16 +78,16 @@ public class Main extends SimpleApplication {
     @Override
     public void simpleInitApp() {
 
-        // STAP 1: Vloer maken
+        // Vloer maken
         createFloor();
 
-        // STAP 2: Doolhof opbouwen
+        // Doolhof opbouwen
         buildMaze();
 
-        // STAP 3: Camera instellen
+        // Camera instellen
         setupCamera();
 
-        // STAP 4: Belichting toevoegen
+        // Belichting toevoegen
         setupLighting();
 
         // Standaard camerabesturing uitschakelen
@@ -107,7 +107,7 @@ public class Main extends SimpleApplication {
 
     private void buildMaze() {
 
-        // STAP 5: Iteratie over maze
+        // Itereren over het doolhof om muren, speler en uitgang te plaatsen
         // Buitenste lus (itereert over de rijen)
         for (int row = 0; row < maze.length; row++) {
 
@@ -115,7 +115,7 @@ public class Main extends SimpleApplication {
             for (int col = 0; col < maze[row].length; col++) {
 
                 // Vloer loopt van -10 tot 10 (20 breed)
-                // Willen het midden van elk vakje dus col +0,5f * de grootte van elk vakje, maar beginnen van positie -10 (translatie)
+                // Willen het midden van elk vakje dus col + 0,5f * de grootte van elk vakje, maar beginnen van positie -10 (translatie)
                 float x = (col + 0.5f) * CELL_SIZE - 10f;
 
                 // Ook in diepte centreren van muren
@@ -142,17 +142,17 @@ public class Main extends SimpleApplication {
 
     private void createFloor() {
 
-        // STAP 1: Vorm van de vloer maken.
+        // Vorm en afmetingen van de vloer bepalen
         Box floorBox = new Box(10, 0.2f, 10);
 
-        // STAP 2: Een 3D-object maken.
-        // Box beschrijft enkel vorm en afmetingen, geometry maakt er een object van die we in onze wereld kunnen gebruiken
+        // Geometry aanmaken op basis van de vloer
+        // Box beschrijft enkel vorm en afmetingen, geometry maakt er een object van dat we in onze wereld kunnen gebruiken
         // "Floor" is de naam die we aan ons object geven
         Geometry floor = new Geometry("Floor", floorBox);
 
-        // STAP 3: materiaal maken
+        // Materiaal voor de vloer aanmaken
         // Beantwoordt vraag: hoe ziet ons object eruit?
-        // Assetmanager beheert de materialen in onze game = assetmanager, path
+        // Assetmanager beheert de materialen in onze game
         Material material = new Material(
                 assetManager,
                 "Common/MatDefs/Light/Lighting.j3md"
@@ -164,7 +164,7 @@ public class Main extends SimpleApplication {
         // Vloerkleur instellen
         ColorRGBA floorColor = new ColorRGBA(0.25f, 0.30f, 0.35f, 1f);
 
-        material.setColor("Diffuse", floorColor); // Diffuse = kleur vloer wanneer er direct licht opvalt
+        material.setColor("Diffuse", floorColor); // Diffuse = kleur vloer wanneer er direct licht op valt
         material.setColor("Ambient", floorColor); // Ambient = kleur vloer in interactie met omgevingslicht
 
         // Koppel materiaal (eigenschappen) aan ons vloerobject
@@ -177,13 +177,13 @@ public class Main extends SimpleApplication {
 
     private void createWall(float x, float z) {
 
-        // STAP 1: vorm muur maken.
+        // Vorm en afmetingen van de muur bepalen
         Box wallBox = new Box(CELL_SIZE / 2f, 1.5f, CELL_SIZE / 2f);
 
-        // STAP 2: maak 3D-object van muur.
+        // Geometry voor de muur aanmaken
         Geometry wall = new Geometry("Wall", wallBox);
 
-        // STAP 3: maak materiaal aan en voeg toe
+        // Materiaal aanmaken en aan de muur koppelen
         Material wallMaterial = new Material(
                 assetManager,
                 "Common/MatDefs/Light/Lighting.j3md"
@@ -202,7 +202,7 @@ public class Main extends SimpleApplication {
         // 1,5 muurhoogte, 0,2 vloerhoogte (anders in de grond)
         wall.setLocalTranslation(x, 1.7f, z);
 
-        // STAP 4: voeg toe aan onze 3D-wereld
+        // Muur toevoegen aan de 3D-wereld
         rootNode.attachChild(wall);
     }
 
@@ -240,7 +240,7 @@ public class Main extends SimpleApplication {
 
     private void createPlayer(float x, float z) {
 
-        // Stappen zijn idem als bovenstaande
+        // Speler voorstellen als een bol en voorzien van een blauw materiaal
         Sphere playerSphere = new Sphere(16, 16, 0.5f);
 
         player = new Geometry("Player", playerSphere);
@@ -301,7 +301,7 @@ public class Main extends SimpleApplication {
         float x = player.getLocalTranslation().x;
         float z = player.getLocalTranslation().z;
 
-        // positie omzetten naar kolom en rij
+        // Positie omzetten naar kolom en rij
         int col = (int) Math.floor((x + 10f) / CELL_SIZE);
         int row = (int) Math.floor((z + 10f) / CELL_SIZE);
 
@@ -325,20 +325,24 @@ public class Main extends SimpleApplication {
 
     private void setupCamera() {
 
-        // STAP 6: Camera-instellingen
+        // Camera instellen voor een bovenaanzicht van het doolhof
         // Stel de bewegingssnelheid van de camera in
         flyCam.setMoveSpeed(15);
 
         // Recht boven doolhof
-        cam.setLocation(new Vector3f(0, 30, 0));
+        // cam.setLocation(new Vector3f(0, 30, 0));
 
         // Laat de camera naar het midden van de vloer kijken
-        cam.lookAt(Vector3f.ZERO, Vector3f.UNIT_Z.negate());
+        // cam.lookAt(Vector3f.ZERO, Vector3f.UNIT_Z.negate());
+
+        // Alternatief
+         cam.setLocation(new Vector3f(3, 30, 15));
+         cam.lookAt(Vector3f.ZERO, Vector3f.UNIT_Y);
     }
 
     private void setupLighting() {
 
-        // STAP 7: Belichting toevoegen (voor minder vlakke kleuren)
+        // Omgevingslicht en gericht licht toevoegen voor meer diepte
         // Omgevingslicht toevoegen: zorgt ervoor dat de donkere zijden zichtbaar blijven.
         AmbientLight ambientLight = new AmbientLight();
 
@@ -411,7 +415,8 @@ public class Main extends SimpleApplication {
     private void showStartScreen() {
 
         screenText.setText(
-                "MAZE GAME\nDruk op ENTER om te starten"
+                "MAZE GAME\nDruk op ENTER om te starten\n\nGebruik ZQSD/WASD om te bewegen"
+
         );
 
         centerText();
@@ -444,8 +449,8 @@ public class Main extends SimpleApplication {
 
     private void initKeys() {
 
-        // QWERTY-besturing!
-        // Wanneer speler op W, A, S, D drukt hoort dat bij een bepaalde actie
+        // Toetsenbordbesturing instellen
+        // W/Z = vooruit, S = achteruit, A/Q = links, D = rechts
         inputManager.addMapping("Forward", new KeyTrigger(KeyInput.KEY_W));
         inputManager.addMapping("Backward", new KeyTrigger(KeyInput.KEY_S));
         inputManager.addMapping("Left", new KeyTrigger(KeyInput.KEY_A));
@@ -453,13 +458,13 @@ public class Main extends SimpleApplication {
 
         inputManager.addMapping("Start", new KeyTrigger(KeyInput.KEY_RETURN));
 
-        // Luisteren naar actie 3 parameters: name, boolean (true/false) en tijd sinds vorige frame
+        // Luisteren naar actie met 3 parameters: name, boolean (true/false) en tijd sinds vorige frame
         inputManager.addListener((ActionListener) (name, isPressed, tpf) -> {
 
             switch (name) {
 
                 case "Forward":
-                    // Stel Z wordt ingedrukt: jMonkeyEngine herkent Forward, isPressed == true, var forward == true, bij loslaten wordt die opnieuw false
+                    // Bij indrukken van Z/W wordt forward true, bij loslaten opnieuw false
                     forward = isPressed;
                     break;
 
@@ -514,17 +519,17 @@ public class Main extends SimpleApplication {
         float x = player.getLocalTranslation().x;
         float z = player.getLocalTranslation().z;
 
-        // Vooruit (Z)
+        // Vooruit (Z) - bekeken vanuit loodrechte positie op vlak (camerapositie)
         if (forward && canMove(x, z - movement)) {
             player.move(0, 0, -movement);
         }
 
-        // Achteruit (S)
+        // Achteruit (S) - bekeken vanuit loodrechte positie op vlak (camerapositie)
         if (backward && canMove(x, z + movement)) {
             player.move(0, 0, movement);
         }
 
-        // Links (Q)
+        // Links (A)
         if (left && canMove(x - movement, z)) {
             player.move(-movement, 0, 0);
         }
@@ -538,4 +543,3 @@ public class Main extends SimpleApplication {
         checkWin();
     }
 }
-
