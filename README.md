@@ -1,5 +1,94 @@
-# MazeGame
+# Maze Game | jMonkeyEngine
 
-Built with jMonkeyEngine 3.10.0-stable. Shared game code lives in `app/` and game assets go in `game-assets/src/main/assets/`.
+## Over het project
 
-[Run, debug, build and distribute this game](https://wiki.jmonkeyengine.org/docs/3.10/building/).
+Voor de module **Java Advanced** aan de Erasmushogeschool Brussel heb ik een interactief 3D-doolhofspel ontwikkeld met Java en jMonkeyEngine.
+
+Het doel van het spel is om vanuit een vaste startpositie de uitgang van het doolhof te bereiken, zonder door muren te bewegen.
+
+Met dit project wilde ik kennismaken met 3D-gameontwikkeling en ontdekken hoe een game-engine binnen Java gebruikt kan worden.
+
+## Gebruikte technologieën
+
+- **Java:** programmeertaal
+- **jMonkeyEngine:** open-source 3D-game-engine
+- **IntelliJ IDEA:** ontwikkelomgeving
+
+## Functionaliteiten
+
+- Een 3D-doolhof opgebouwd vanuit een tweedimensionale array
+- Een bestuurbare speler, voorgesteld door een blauwe bol
+- Toetsenbordbesturing
+- Botsingsdetectie om beweging door muren te voorkomen
+- Een camera met een schuin bovenaanzicht
+- Belichting voor een duidelijkere 3D-weergave
+- Een beginscherm en overwinningsscherm
+- Automatische detectie wanneer de speler de uitgang bereikt
+
+## Besturing
+
+| Toets | Actie |
+|---|---|
+| Enter | Spel starten |
+| W / Z | Vooruit |
+| S | Achteruit |
+| A / Q | Links |
+| D | Rechts |
+
+## Technische werking
+
+De applicatie is opgebouwd rond de klasse `SimpleApplication` van jMonkeyEngine.
+
+Het doolhof wordt gegenereerd vanuit een tweedimensionale array van 7 × 7 vakjes. Op basis van deze array worden de muren, de speler en de uitgang in de 3D-wereld geplaatst.
+
+De beweging van de speler wordt verwerkt via de game loop. Daarbij controleert een zelfgeschreven methode of de speler zich naar een bepaalde positie mag verplaatsen.
+
+Voor de belichting worden `AmbientLight` en `DirectionalLight` gebruikt. Hierdoor krijgen de objecten meer diepte en wordt het doolhof duidelijker weergegeven.
+
+Het spel kent drie toestanden: `START`, `PLAYING` en `WON`. Zodra de speler de uitgang bereikt, verschijnt het overwinningsscherm.
+
+## Persoonlijke evaluatie
+
+Dit project was een leerrijke kennismaking met 3D-gameontwikkeling in Java.
+
+Ik heb geleerd hoe je 3D-objecten aanmaakt, een camera positioneert, belichting toevoegt en toetsenbordinput verwerkt.
+
+Vooral het werken met driedimensionale coördinaten en het implementeren van botsingsdetectie waren interessante uitdagingen.
+
+jMonkeyEngine is naar mijn mening een geschikte technologie voor Java-ontwikkelaars die willen experimenteren met 3D-applicaties.
+
+## Gebruik van AI
+
+
+Tijdens dit project heb ik Microsoft Copilot ingezet als technisch hulpmiddel. AI ondersteunde mij bij het begrijpen van jMonkeyEngine, het analyseren van programmeerproblemen en het verkennen van mogelijke oplossingen.
+Copilot werd geenszins gebruikt om volledige codebases te genereren of mijn eigen programmeerwerk te vervangen. De aangereikte suggesties werden kritisch geëvalueerd, getest en waar nodig aangepast. Hierbij stond centraal dat ik de gebruikte code, de achterliggende logica en de gemaakte keuzes zelfstandig kon begrijpen en toelichten.
+
+
+## Bronnen (APA 7)
+
+jMonkeyEngine. (z.d.-a). *Camera*. jMonkeyEngine Documentation. [https://wiki.jmonkeyengine.org/docs/3.10/reference/core/renderer/camera/](https://wiki.jmonkeyengine.org/docs/3.10/reference/core/renderer/camera/)
+
+jMonkeyEngine. (z.d.-b). *Head-up display (HUD)*. jMonkeyEngine Documentation. [https://wiki.jmonkeyengine.org/docs/3.10/reference/core/ui/hud/](https://wiki.jmonkeyengine.org/docs/3.10/reference/core/ui/hud/)
+
+jMonkeyEngine. (z.d.-c). *Hello SimpleApplication*. jMonkeyEngine Documentation. [https://wiki.jmonkeyengine.org/docs/3.10/reference/tutorials/beginner/hello_simpleapplication/](https://wiki.jmonkeyengine.org/docs/3.10/reference/tutorials/beginner/hello_simpleapplication/)
+
+jMonkeyEngine. (z.d.-d). *How to use materials*. jMonkeyEngine Documentation. [https://wiki.jmonkeyengine.org/docs/3.10/reference/core/material/how_to_use_materials/](https://wiki.jmonkeyengine.org/docs/3.10/reference/core/material/how_to_use_materials/)
+
+jMonkeyEngine. (z.d.-e). *Input handling*. jMonkeyEngine Documentation. [https://wiki.jmonkeyengine.org/docs/3.10/reference/core/input/input_handling/](https://wiki.jmonkeyengine.org/docs/3.10/reference/core/input/input_handling/)
+
+jMonkeyEngine. (z.d.-f). *Light and shadow*. jMonkeyEngine Documentation. [https://wiki.jmonkeyengine.org/docs/3.10/reference/core/light/light_and_shadow/](https://wiki.jmonkeyengine.org/docs/3.10/reference/core/light/light_and_shadow/)
+
+jMonkeyEngine. (z.d.-g). *SimpleApplication*. jMonkeyEngine Documentation. [https://wiki.jmonkeyengine.org/docs/3.10/reference/core/app/simpleapplication/](https://wiki.jmonkeyengine.org/docs/3.10/reference/core/app/simpleapplication/)
+
+jMonkeyEngine. (z.d.-h). *Spatial: Node vs Geometry*. jMonkeyEngine Documentation. [https://wiki.jmonkeyengine.org/docs/3.10/reference/core/scene/spatial/](https://wiki.jmonkeyengine.org/docs/3.10/reference/core/scene/spatial/)
+
+jMonkeyEngine. (z.d.-i). *The scene graph*. jMonkeyEngine Documentation. [https://wiki.jmonkeyengine.org/docs/3.10/reference/tutorials/concepts/the_scene_graph/](https://wiki.jmonkeyengine.org/docs/3.10/reference/tutorials/concepts/the_scene_graph/)
+
+Microsoft. (2026). Microsoft Copilot https://copilot.microsoft.com/
+
+## Auteur
+
+**Wesley Romain**  
+Toegepaste Informatica  
+Erasmushogeschool Brussel  
+Vak: Java Advanced
